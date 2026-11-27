@@ -1,0 +1,60 @@
+# FAST configuration: same experiments, smaller caps and fewer epochs (about 3-4 h on a Colab T4).
+# Main experiment configuration. Paths are relative to the project root.
+
+seed: 42
+data_root: data/raw            # one sub-folder per dataset (see README)
+index_dir: data/index          # CSV indexes written by scripts/prepare_data.py
+results_dir: results
+
+datasets:
+  whoi:    {folder: whoi,    instrument: "Imaging FlowCytobot (IFCB)"}
+  zooscan: {folder: zooscan, instrument: "ZooScan flatbed scanner"}
+  zoolake: {folder: zoolake, instrument: "Dark-field in-situ camera (lake)"}
+  ndsb:    {folder: ndsb,    instrument: "ISIIS in-situ shadowgraph"}
+
+sampling:
+  # Large datasets (WHOI ~3.4M, ZooScanNet ~1.4M images) are capped per class
+  # so the full train/test matrix runs on one Colab GPU.
+  max_per_class: 800
+  min_per_class: 30             # classes with fewer images are dropped for that dataset
+  split: {train: 0.7, val: 0.15, test: 0.15}
+
+image:
+  size: 224
+  keep_aspect: true             # pad to square instead of stretching (plankton shapes matter)
+  grayscale: true               # all instruments are effectively monochrome; replicated to 3 channels
+
+augment:
+  rotation: 180                 # plankton have no canonical orientation
+  hflip: true
+  vflip: true
+  scale: [0.8, 1.0]
+  brightness_contrast: 0.2
+
+train:
+  train:
+  batch_size: 8
+  num_workers: 0
+  lr_head: 1.0e-3
+  lr_backbone: 1.0e-4
+  weight_decay: 0.05
+  epochs_frozen: 2
+  epochs_finetune: 6
+  epochs_scratch: 12
+  patience: 3
+  label_smoothing: 0.1
+  class_weighted_loss: true
+  amp: false
+
+experiments:
+  backbones: [resnet50, efficientnet_b0, convnext_tiny]
+  # E1 scratch (small CNN), E2 linear probe, E3 full fine-tune, E4 few-shot target adaptation
+  run: [E1, E2, E3, E4]
+  fewshot_fractions: [0.05, 0.10, 0.20]
+  fewshot_epochs: 4
+  min_shared_classes: 2         # skip a source->target pair with fewer shared classes
+
+pace:
+  # Study region for the satellite context layer (lon_min, lon_max, lat_min, lat_max)
+  bbox: [-71.5, -69.5, 40.5, 42.0]   # Martha's Vineyard / MVCO, where WHOI-Plankton was collected
+  products: [chlor_a]

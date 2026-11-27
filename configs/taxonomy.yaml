@@ -1,0 +1,45 @@
+# Harmonised taxonomy shared by all image datasets.
+#
+# Each dataset uses its own class names (genus, family, or free text). To compare
+# like with like across datasets, every raw folder name is mapped to one of the
+# coarse groups below. Rules are regular expressions matched (case-insensitive)
+# against the raw class folder name, in order; the first match wins.
+# A raw class that matches nothing is dropped (it is listed in data/unmapped_<dataset>.txt
+# so you can review it and add a rule).
+
+classes:
+  - Copepoda          # copepods and their nauplii
+  - Cladocera         # water fleas (Daphnia, Bosmina, ...)
+  - Rotifera          # rotifers (Keratella, Polyarthra, ...)
+  - Chaetognatha      # arrow worms
+  - Appendicularia    # larvaceans
+  - Diatom            # Bacillariophyta
+  - Dinoflagellate    # Dinophyceae
+  - Ciliate           # ciliates incl. tintinnids
+  - Detritus          # non-living particles, marine snow, dirt
+
+# Global rules: tried for every dataset, after any dataset-specific rules.
+rules:
+  # --- things to drop explicitly (mixtures, bad images, unknowns) ---
+  - {pattern: '^(mix|mix_elongated|bad|unknown|other|artefact|artifact|bubble|badfocus|blurry|multiple|fish|hydra|egg|maybe_cyano|unknown_.*)$', class: null}
+  # --- zooplankton ---
+  - {pattern: 'nauplii|nauplius', class: Copepoda}
+  - {pattern: 'copepod|calan|cyclop|oithon|harpactic|poecilostomat|eudiaptomus|corycae|oncae|temora|acartia|pontell|metridin|candac|euchaet', class: Copepoda}
+  - {pattern: 'daphnia|bosmina|diaphanosoma|leptodora|cladocer|podon|evadne|penilia', class: Cladocera}
+  - {pattern: 'rotifer|keratella|kellicottia|polyarthra|asplanchna|synchaeta|trichocerca|conochilus|filinia', class: Rotifera}
+  - {pattern: 'chaetogn|sagitta', class: Chaetognatha}
+  - {pattern: 'appendicular|oikopleura|fritillar|larvacea', class: Appendicularia}
+  # --- phytoplankton and protists ---
+  - {pattern: 'dino|ceratium|tripos|dinophysis|prorocentrum|gyrodinium|gymnodinium|protoperidinium|peridin|noctiluca|akashiwo|alexandrium|amphidinium|heterocapsa|karenia|scrippsiella|polykrikos|kofoid', class: Dinoflagellate}
+  - {pattern: 'ciliat|tintinn|mesodinium|laboea|strombid|tontonia|strobilidium|didinium|euplotes|paradileptus|myrionecta|leegaardiella', class: Ciliate}
+  - {pattern: 'diatom|bacillar|chaetoceros|asterionell|asterionella|fragilaria|thalassio|skeletonema|guinardia|rhizosolenia|leptocylindrus|cylindrotheca|pseudo-?nitzschia|nitzschia|navicula|pleurosigma|ditylum|cerataulina|coscinodiscus|dactyliosolen|eucampia|corethron|odontella|paralia|proboscia|lauderia|hemiaulus|bacteriastrum|licmophora|stephanopyxis|thalassionema|thalassiosira|melosira|aulacoseira|tabellaria|cyclotella|pennate|centric|bidulphia|biddulphia|chain_diatom', class: Diatom}
+  # --- non-living ---
+  - {pattern: 'detrit|dirt|snow|fecal|faecal|fiber|fibre|feces|aggregate|marine_snow', class: Detritus}
+
+# Optional dataset-specific rules (checked first). Use when a name is ambiguous.
+dataset_rules:
+  whoi: []
+  zooscan: []
+  zoolake:
+    - {pattern: '^filament$', class: null}
+  ndsb: []
